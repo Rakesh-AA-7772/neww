@@ -834,7 +834,8 @@ body.focus-mode { min-height: 100vh; min-height: 100dvh; overflow: hidden; }
   height: 100%;
   pointer-events: none;
 }
-.celebration-view > :not(.fireworks-canvas) { position: relative; z-index: 1; }
+.celebration-halo { position: absolute; z-index: 1; }
+.celebration-view > :not(.fireworks-canvas):not(.celebration-halo) { position: relative; z-index: 2; }
 .celebration-view.is-arriving::after {
   position: absolute;
   z-index: 1;
