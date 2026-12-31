@@ -32,6 +32,9 @@
   let selectedId = "india";
 
   const ui = {
+    appShell: document.querySelector(".app-shell"),
+    fullscreenToggle: document.getElementById("fullscreenToggle"),
+    fullscreenLabel: document.querySelector(".fullscreen-label"),
     focus: document.getElementById("focusPanel"),
     mobilePicker: document.getElementById("mobileCountryPicker"),
     mobileSelectedName: document.getElementById("mobileSelectedName"),
@@ -190,6 +193,64 @@
       }
     };
     return copy[phase];
+  }
+
+  function getFullscreenElement() {
+    return document.fullscreenElement || document.webkitFullscreenElement || null;
+  }
+
+  function syncFullscreenControl() {
+    const active = Boolean(getFullscreenElement()) || document.body.classList.contains("focus-mode");
+    ui.fullscreenToggle.setAttribute("aria-pressed", String(active));
+    ui.fullscreenToggle.setAttribute("aria-label", active ? "Exit full screen view" : "Enter full screen view");
+    ui.fullscreenToggle.title = active ? "Exit full screen view (Esc)" : "Enter full screen view";
+    setText(ui.fullscreenLabel, active ? "EXIT VIEW" : "FULL VIEW");
+  }
+
+  async function toggleFullscreen() {
+    const currentFullscreen = getFullscreenElement();
+    if (currentFullscreen) {
+      const exitFullscreen = document.exitFullscreen || document.webkitExitFullscreen;
+      if (exitFullscreen) {
+        try {
+          await exitFullscreen.call(document);
+        } catch (error) {
+          document.body.classList.add("focus-mode");
+        }
+      }
+      syncFullscreenControl();
+      return;
+    }
+
+    if (document.body.classList.contains("focus-mode")) {
+      document.body.classList.remove("focus-mode");
+      syncFullscreenControl();
+      return;
+    }
+
+    const requestFullscreen = ui.appShell.requestFullscreen || ui.appShell.webkitRequestFullscreen;
+    if (!requestFullscreen) {
+      document.body.classList.add("focus-mode");
+      syncFullscreenControl();
+      return;
+    }
+
+    try {
+      const result = requestFullscreen === ui.appShell.requestFullscreen
+        ? requestFullscreen.call(ui.appShell, { navigationUI: "hide" })
+        : requestFullscreen.call(ui.appShell);
+      if (result && typeof result.then === "function") await result;
+      document.body.classList.remove("focus-mode");
+    } catch (error) {
+      // Some mobile browsers do not allow document fullscreen; use the in-page focus view.
+      document.body.classList.add("focus-mode");
+    }
+    syncFullscreenControl();
+  }
+
+  function handleFullscreenChange() {
+    if (getFullscreenElement()) document.body.classList.remove("focus-mode");
+    syncFullscreenControl();
   }
 
   function buildNavigation(containerId) {
@@ -354,6 +415,16 @@
 
     buildNavigation("desktopCountryNav");
     buildNavigation("mobileCountryNav");
+    ui.fullscreenToggle.addEventListener("click", toggleFullscreen);
+    document.addEventListener("fullscreenchange", handleFullscreenChange);
+    document.addEventListener("webkitfullscreenchange", handleFullscreenChange);
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && document.body.classList.contains("focus-mode")) {
+        document.body.classList.remove("focus-mode");
+        syncFullscreenControl();
+      }
+    });
+    syncFullscreenControl();
     selectRegion(selectedId);
     tick();
     window.setInterval(tick, REFRESH_INTERVAL_MS);
