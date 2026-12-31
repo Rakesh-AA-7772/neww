@@ -8,7 +8,7 @@ A lightweight, responsive New Year countdown for 2026 → 2027, built with plain
 - Hours, minutes, seconds, and a three-digit millisecond display.
 - 2026 completion percentage shown to 10 decimal places.
 - Time-zone-aware year boundaries using the browser's IANA time-zone data, including daylight-saving changes.
-- A restrained, responsive interface with a small New Year arrival state.
+- A restrained, responsive interface with a five-second New Year arrival animation, followed by a personal greeting signed A. RAKESH.
 - No frameworks, build step, external libraries, or runtime dependencies.
 
 ## Run locally
