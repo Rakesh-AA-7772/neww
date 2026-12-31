@@ -4,8 +4,8 @@ A live, lightweight New Year countdown for 2026 → 2027, built with plain HTML,
 
 ## Features
 
-- Ten tracked locations: India, Dubai, Singapore, Tokyo, the United Kingdom, Germany, New York, California, Sydney, and Auckland.
-- Country navigation grouped by Asia & Gulf, Europe, Americas, and Oceania, with the last selected location remembered and shareable country-specific links.
+- Seventeen tracked locations across 16 countries: India, Nepal, United Arab Emirates (Dubai), Thailand, Singapore, Japan, South Korea, the United Kingdom, Germany, France, Egypt, Kenya, the United States (New York and California), Brazil, Australia (Sydney), and New Zealand (Auckland).
+- Country navigation grouped by Asia & Gulf, Europe, Africa, Americas, and Oceania, with the last selected location remembered and shareable country-specific links.
 - Keyboard navigation with ← / → to change locations and F to toggle fullscreen, plus touch swipe navigation on mobile.
 - Persistent left-side country navigation on desktop and a compact grouped country picker on mobile.
 - A focused countdown view that follows the selected location's own local midnight.
