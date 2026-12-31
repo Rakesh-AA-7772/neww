@@ -553,25 +553,27 @@
   }
 
   function bindSwipeNavigation() {
-    let start = null;
-    ui.focus.style.touchAction = "pan-y";
-    ui.focus.addEventListener("pointerdown", event => {
-      if (event.pointerType !== "touch" || isEditableTarget(event.target)) return;
-      if (event.target.closest("button, a, input, textarea, select")) return;
-      start = { x: event.clientX, y: event.clientY, id: event.pointerId };
-    });
-    ui.focus.addEventListener("pointerup", event => {
-      if (!start || event.pointerId !== start.id) return;
-      const deltaX = event.clientX - start.x;
-      const deltaY = event.clientY - start.y;
-      start = null;
-      if (Math.abs(deltaX) < 55 || Math.abs(deltaX) < Math.abs(deltaY) * 1.25) return;
-      const currentIndex = regions.findIndex(region => region.id === selectedId);
-      const direction = deltaX < 0 ? 1 : -1;
-      const nextIndex = (currentIndex + direction + regions.length) % regions.length;
-      selectRegion(regions[nextIndex].id);
-    });
-    ui.focus.addEventListener("pointercancel", () => { start = null; });
+    for (const surface of [ui.focus, ui.fullscreenStage]) {
+      let start = null;
+      surface.style.touchAction = "pan-y";
+      surface.addEventListener("pointerdown", event => {
+        if (event.pointerType !== "touch" || isEditableTarget(event.target)) return;
+        if (event.target.closest && event.target.closest("button, a, input, textarea, select")) return;
+        start = { x: event.clientX, y: event.clientY, id: event.pointerId };
+      });
+      surface.addEventListener("pointerup", event => {
+        if (!start || event.pointerId !== start.id) return;
+        const deltaX = event.clientX - start.x;
+        const deltaY = event.clientY - start.y;
+        start = null;
+        if (Math.abs(deltaX) < 55 || Math.abs(deltaX) < Math.abs(deltaY) * 1.25) return;
+        const currentIndex = regions.findIndex(region => region.id === selectedId);
+        const direction = deltaX < 0 ? 1 : -1;
+        const nextIndex = (currentIndex + direction + regions.length) % regions.length;
+        selectRegion(regions[nextIndex].id);
+      });
+      surface.addEventListener("pointercancel", () => { start = null; });
+    }
   }
 
   function updateRegion(region, now) {
