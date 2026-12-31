@@ -255,12 +255,12 @@
   }
 
   function startFireworks(canvas) {
-    if (!canvas || (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
+    if (!canvas || (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)) return false;
     const bounds = canvas.getBoundingClientRect();
-    if (bounds.width < 2 || bounds.height < 2) return;
+    if (bounds.width < 2 || bounds.height < 2) return false;
 
     const context = canvas.getContext("2d");
-    if (!context) return;
+    if (!context) return false;
     const ratio = Math.min(window.devicePixelRatio || 1, 1.75);
     const width = bounds.width;
     const height = bounds.height;
@@ -269,27 +269,54 @@
     context.setTransform(ratio, 0, 0, ratio, 0, 0);
 
     const particles = [];
-    const palette = [198, 211, 224, 267, 340, 43];
+    const shockwaves = [];
+    const palette = [188, 198, 211, 224, 267, 340, 43, 52];
     const beganAt = performance.now();
     let burstIndex = 0;
     let nextBurstAt = 0;
 
     function burst() {
-      const centerX = width * (0.16 + Math.random() * 0.68);
-      const centerY = height * (0.18 + Math.random() * 0.42);
+      const centerX = width * (0.13 + Math.random() * 0.74);
+      const centerY = height * (0.15 + Math.random() * 0.43);
       const hue = palette[Math.floor(Math.random() * palette.length)];
-      const count = 42 + Math.floor(Math.random() * 18);
+      const count = 72 + Math.floor(Math.random() * 30);
+      shockwaves.push({ x: centerX, y: centerY, radius: 3, life: 28, hue });
+
+      // The main firework pop: a bright radial spray with longer, glowing trails.
       for (let i = 0; i < count; i += 1) {
-        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.12;
-        const speed = 1.0 + Math.random() * 3.1;
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.16;
+        const speed = 1.9 + Math.random() * 4.0;
         particles.push({
           x: centerX, y: centerY,
           vx: Math.cos(angle) * speed,
           vy: Math.sin(angle) * speed,
-          life: 48 + Math.random() * 24,
-          maxLife: 72,
-          hue: hue + (Math.random() - 0.5) * 18,
-          size: 1 + Math.random() * 1.3
+          life: 54 + Math.random() * 34,
+          maxLife: 88,
+          age: 0,
+          hue: hue + (Math.random() - 0.5) * 26,
+          size: 1.05 + Math.random() * 1.65,
+          crackle: Math.random() < 0.24,
+          crackled: false
+        });
+      }
+
+      // Short-lived secondary sparks create the crisp firecracker crackle.
+      const crackerCount = 20 + Math.floor(Math.random() * 20);
+      for (let i = 0; i < crackerCount; i += 1) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 1.4 + Math.random() * 3.4;
+        particles.push({
+          x: centerX + (Math.random() - 0.5) * 8,
+          y: centerY + (Math.random() - 0.5) * 8,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          life: 17 + Math.random() * 17,
+          maxLife: 34,
+          age: 0,
+          hue: hue + (Math.random() - 0.5) * 42,
+          size: 0.65 + Math.random() * 1.0,
+          crackle: false,
+          crackled: true
         });
       }
     }
@@ -298,20 +325,61 @@
       const elapsed = timestamp - beganAt;
       context.clearRect(0, 0, width, height);
 
-      if (elapsed >= nextBurstAt && burstIndex < 5) {
+      if (elapsed >= nextBurstAt && burstIndex < 6) {
         burst();
         burstIndex += 1;
-        nextBurstAt += 620 + Math.random() * 180;
+        nextBurstAt += 540 + Math.random() * 150;
       }
 
       context.save();
       context.globalCompositeOperation = "lighter";
+
+      for (let i = shockwaves.length - 1; i >= 0; i -= 1) {
+        const wave = shockwaves[i];
+        wave.radius += 2.15;
+        wave.life -= 1;
+        if (wave.life <= 0) {
+          shockwaves.splice(i, 1);
+          continue;
+        }
+        context.beginPath();
+        context.arc(wave.x, wave.y, wave.radius, 0, Math.PI * 2);
+        context.strokeStyle = "hsla(" + wave.hue + ", 100%, 82%, " + (wave.life / 28) * 0.72 + ")";
+        context.lineWidth = 1.5;
+        context.shadowColor = "hsla(" + wave.hue + ", 100%, 72%, .8)";
+        context.shadowBlur = 15;
+        context.stroke();
+      }
+
       for (let i = particles.length - 1; i >= 0; i -= 1) {
         const particle = particles[i];
+        particle.age += 1;
+
+        // A few stars split into tiny secondary pops, like a firecracker fizz.
+        if (particle.crackle && !particle.crackled && particle.age >= 14) {
+          particle.crackled = true;
+          for (let spark = 0; spark < 3; spark += 1) {
+            const angle = Math.random() * Math.PI * 2;
+            const speed = 0.8 + Math.random() * 2.0;
+            particles.push({
+              x: particle.x, y: particle.y,
+              vx: Math.cos(angle) * speed,
+              vy: Math.sin(angle) * speed,
+              life: 12 + Math.random() * 12,
+              maxLife: 24,
+              age: 0,
+              hue: particle.hue + (Math.random() - 0.5) * 22,
+              size: 0.55 + Math.random() * 0.65,
+              crackle: false,
+              crackled: true
+            });
+          }
+        }
+
         particle.x += particle.vx;
         particle.y += particle.vy;
-        particle.vx *= 0.986;
-        particle.vy = particle.vy * 0.986 + 0.026;
+        particle.vx *= 0.982;
+        particle.vy = particle.vy * 0.982 + 0.035;
         particle.life -= 1;
 
         if (particle.life <= 0) {
@@ -319,17 +387,25 @@
           continue;
         }
 
-        const alpha = Math.min(1, particle.life / 14) * Math.min(1, particle.life / particle.maxLife * 1.7);
+        const alpha = Math.min(1, particle.life / 13) * Math.min(1, particle.life / particle.maxLife * 1.8);
+        const glow = "hsla(" + particle.hue + ", 100%, 72%, " + alpha + ")";
         context.beginPath();
-        context.fillStyle = "hsla(" + particle.hue + ", 96%, 76%, " + alpha + ")";
-        context.shadowColor = "hsla(" + particle.hue + ", 100%, 70%, " + alpha + ")";
-        context.shadowBlur = 9;
+        context.moveTo(particle.x, particle.y);
+        context.lineTo(particle.x - particle.vx * 2.6, particle.y - particle.vy * 2.6);
+        context.strokeStyle = glow;
+        context.lineWidth = Math.max(0.7, particle.size * 0.9);
+        context.shadowColor = glow;
+        context.shadowBlur = 12;
+        context.stroke();
+
+        context.beginPath();
+        context.fillStyle = "hsla(" + particle.hue + ", 100%, 84%, " + alpha + ")";
         context.arc(particle.x, particle.y, particle.size, 0, Math.PI * 2);
         context.fill();
       }
       context.restore();
 
-      if (elapsed < 5200 || particles.length) {
+      if (elapsed < 5200 || particles.length || shockwaves.length) {
         window.requestAnimationFrame(draw);
       } else {
         context.clearRect(0, 0, width, height);
@@ -337,19 +413,22 @@
     }
 
     window.requestAnimationFrame(draw);
+    return true;
   }
 
   function triggerMidnightEffects(region, now) {
     const elapsed = now - region.end;
     if (elapsed < 0 || elapsed >= 5000) return;
     const fullscreenActive = Boolean(getFullscreenElement()) || document.body.classList.contains("focus-mode");
+    const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reducedMotion) return;
 
+    // Each presentation has its own canvas, so switching views during the arrival
+    // window can still show the same country's fireworks in the newly visible view.
     if (fullscreenActive && !region.fullscreenFireworksShown) {
-      region.fullscreenFireworksShown = true;
-      startFireworks(ui.fullscreenFireworks);
+      if (startFireworks(ui.fullscreenFireworks)) region.fullscreenFireworksShown = true;
     } else if (!fullscreenActive && !region.mainFireworksShown) {
-      region.mainFireworksShown = true;
-      startFireworks(ui.fireworksCanvas);
+      if (startFireworks(ui.fireworksCanvas)) region.mainFireworksShown = true;
     }
   }
 
@@ -657,6 +736,7 @@
     ui.fullscreenStage.classList.toggle("phase-60s", phase === "phase-60s");
     ui.fullscreenStage.classList.toggle("phase-10s", phase === "phase-10s");
     ui.fullscreenStage.classList.toggle("is-complete", complete);
+    ui.fullscreenStage.classList.toggle("is-arrival", complete && now - region.end < 5000);
     setText(ui.progressCaption, complete ? "2026 is complete in this time zone" : "A whole year, measured in real time");
     setText(ui.elapsedMeta, phase === "complete" ? "2027 HAS BEGUN HERE" : "LOCAL YEAR PROGRESS");
 
