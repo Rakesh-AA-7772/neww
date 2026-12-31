@@ -406,3 +406,198 @@ button, input { font: inherit; }
     transition-duration: 0.01ms !important;
   }
 }
+
+/* New Year arrival: a focused five-second celebration, then the personal greeting. */
+.hero-card.is-arrival {
+  background: linear-gradient(125deg, #101b2d 0%, #18385f 48%, #17243b 100%);
+  box-shadow: 0 22px 75px rgba(33, 105, 205, 0.25), 0 0 0 1px rgba(157, 198, 255, 0.25);
+}
+.hero-card.is-arrival .hero-glow {
+  opacity: 2;
+  background: radial-gradient(circle, rgba(92, 161, 255, 0.42), rgba(71, 133, 226, 0) 70%);
+}
+
+.celebration-stage {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  min-height: 226px;
+  align-content: center;
+  justify-items: center;
+  overflow: hidden;
+  padding: 15px 8px 12px;
+  text-align: center;
+}
+.celebration-stage:not([hidden]) { display: grid; }
+.arrival-art {
+  position: absolute;
+  z-index: -1;
+  inset: -30px 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.arrival-ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 90px;
+  aspect-ratio: 1;
+  border: 1px solid rgba(164, 205, 255, 0.72);
+  border-radius: 50%;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.2);
+}
+.is-arriving .ring-one { animation: ringBurst 2.2s ease-out 0.1s both; }
+.is-arriving .ring-two { animation: ringBurst 2.6s ease-out 0.7s both; }
+.is-arriving .ring-three { animation: ringBurst 3s ease-out 1.2s both; }
+.arrival-star {
+  position: absolute;
+  color: #d6e9ff;
+  font-size: 18px;
+  opacity: 0;
+  text-shadow: 0 0 18px rgba(142, 194, 255, 0.95);
+}
+.star-one { top: 15%; left: 17%; }
+.star-two { top: 24%; right: 18%; font-size: 23px; }
+.star-three { right: 12%; bottom: 20%; }
+.star-four { left: 14%; bottom: 23%; font-size: 22px; }
+.star-five { top: 7%; left: 48%; font-size: 13px; }
+.star-six { right: 35%; bottom: 7%; font-size: 14px; }
+.is-arriving .star-one { animation: starFlash 1.8s ease 0.2s infinite; }
+.is-arriving .star-two { animation: starFlash 1.9s ease 0.65s infinite; }
+.is-arriving .star-three { animation: starFlash 1.7s ease 1.1s infinite; }
+.is-arriving .star-four { animation: starFlash 2s ease 0.9s infinite; }
+.is-arriving .star-five { animation: starFlash 1.6s ease 1.4s infinite; }
+.is-arriving .star-six { animation: starFlash 1.8s ease 1.7s infinite; }
+
+.arrival-year {
+  color: #fff;
+  font-size: clamp(76px, 12vw, 116px);
+  font-weight: 720;
+  line-height: 0.9;
+  letter-spacing: -7px;
+  background: linear-gradient(180deg, #fff 12%, #d7eaff 66%, #85baff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 10px 28px rgba(108, 170, 255, 0.28));
+}
+.is-arriving .arrival-year { animation: yearArrival 5s cubic-bezier(0.18, 0.78, 0.22, 1) both; }
+.arrival-caption {
+  margin: 12px 0 0;
+  color: rgba(229, 241, 255, 0.72);
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 2.3px;
+  text-transform: uppercase;
+}
+.is-arriving .arrival-caption { animation: captionArrival 5s ease both; }
+
+.arrival-message {
+  width: min(100%, 650px);
+  padding: 7px 8px 2px;
+  color: #fff;
+}
+.arrival-message:not([hidden]) { display: block; }
+.is-message .arrival-year,
+.is-message .arrival-caption,
+.is-message .arrival-art { display: none; }
+.is-message .arrival-message { animation: messageReveal 900ms cubic-bezier(0.2, 0.75, 0.2, 1) both; }
+.arrival-message h3 {
+  margin: 0 0 10px;
+  color: #fff;
+  font-size: clamp(30px, 5vw, 43px);
+  font-weight: 680;
+  letter-spacing: -1.7px;
+}
+.arrival-message p {
+  max-width: 580px;
+  margin: 0 auto;
+  color: rgba(239, 246, 255, 0.78);
+  font-size: clamp(12px, 1.7vw, 14px);
+  line-height: 1.65;
+}
+.arrival-signoff {
+  display: inline-block;
+  margin-top: 14px;
+  color: #a9ceff;
+  font-size: 10px;
+  font-weight: 760;
+  letter-spacing: 1.65px;
+}
+
+.city-card-complete {
+  display: none;
+  margin-top: 19px;
+  color: #2678d8;
+  letter-spacing: -0.1px;
+}
+.city-card-complete strong { display: block; font-size: 14px; font-weight: 680; }
+.city-card-complete small {
+  display: block;
+  margin-top: 5px;
+  color: #85858b;
+  font-size: 10px;
+  font-weight: 450;
+  letter-spacing: 0;
+}
+.city-card.is-complete .city-countdown-label,
+.city-card.is-complete .city-countdown { display: none; }
+.city-card.is-complete .city-card-complete { display: block; }
+
+.footer-credit {
+  color: #8c8c91;
+  white-space: nowrap;
+}
+.footer-credit strong {
+  color: #55555b;
+  font-size: 9px;
+  font-weight: 750;
+  letter-spacing: 0.8px;
+}
+
+@keyframes ringBurst {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.2); }
+  18% { opacity: 0.8; }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(5.6); }
+}
+@keyframes starFlash {
+  0%, 100% { opacity: 0.15; transform: scale(0.65) rotate(-15deg); }
+  50% { opacity: 1; transform: scale(1.5) rotate(20deg); }
+}
+@keyframes yearArrival {
+  0% { opacity: 0; transform: translateY(20px) scale(0.72); filter: blur(12px) drop-shadow(0 0 0 rgba(108, 170, 255, 0)); }
+  16% { opacity: 1; transform: translateY(0) scale(1.08); filter: blur(0) drop-shadow(0 10px 28px rgba(108, 170, 255, 0.35)); }
+  30%, 78% { opacity: 1; transform: translateY(0) scale(1); }
+  100% { opacity: 0; transform: translateY(-12px) scale(0.96); filter: blur(5px); }
+}
+@keyframes captionArrival {
+  0%, 12% { opacity: 0; transform: translateY(9px); }
+  24%, 78% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(-6px); }
+}
+@keyframes messageReveal {
+  from { opacity: 0; transform: translateY(17px); filter: blur(5px); }
+  to { opacity: 1; transform: translateY(0); filter: blur(0); }
+}
+
+@media (max-width: 480px) {
+  .celebration-stage { min-height: 205px; }
+  .arrival-year { letter-spacing: -5px; }
+  .arrival-caption { font-size: 8px; letter-spacing: 1.5px; }
+  .arrival-message { padding-inline: 0; }
+  .arrival-message h3 { font-size: 30px; }
+  .arrival-message p { font-size: 12px; line-height: 1.55; }
+  .footer-credit { order: 3; }
+  .footer { gap: 7px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .is-arriving .arrival-year,
+  .is-arriving .arrival-caption,
+  .is-arriving .arrival-ring,
+  .is-arriving .arrival-star,
+  .is-message .arrival-message { animation: none !important; }
+  .is-arriving .arrival-year { opacity: 1; transform: none; }
+  .is-arriving .arrival-caption { opacity: 1; transform: none; }
+}
