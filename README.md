@@ -8,7 +8,8 @@ A live, lightweight New Year countdown for 2026 → 2027, built with plain HTML,
 - Country navigation grouped by Asia & Gulf, Europe, Americas, and Oceania.
 - Persistent left-side country navigation on desktop and a compact grouped country picker on mobile.
 - A focused countdown view that follows the selected location's own local midnight.
-- Optional fullscreen presentation with a mobile-friendly focus-mode fallback; Escape exits focus mode.
+- Dedicated fullscreen countdown screen showing only the selected location, oversized hours/minutes/seconds/milliseconds, and the live 2026 completion percentage. No country navigation or dashboard text appears in this view.
+- A one-tap exit control and Escape-to-exit support, with a mobile-friendly focus-mode fallback on browsers without Fullscreen API support.
 - Hours, minutes, seconds, and a three-digit millisecond display.
 - Ten-decimal 2026 completion percentage for the selected location.
 - Three escalating countdown phases: the final 10 minutes, final 60 seconds, and final 10 seconds.
