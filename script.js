@@ -35,7 +35,6 @@
     appShell: document.querySelector(".app-shell"),
     fullscreenStage: document.getElementById("fullscreenStage"),
     fullscreenCountry: document.getElementById("fullscreenCountry"),
-    fullscreenClock: document.getElementById("fullscreenClock"),
     fullscreenHours: document.getElementById("fullscreenHours"),
     fullscreenMinutes: document.getElementById("fullscreenMinutes"),
     fullscreenSeconds: document.getElementById("fullscreenSeconds"),
@@ -382,7 +381,6 @@
     setText(ui.milliseconds, pad(parts.millis, 3));
     setText(ui.yearPercent, percent.toFixed(10) + "%");
     setText(ui.fullscreenCountry, region.name);
-    setText(ui.fullscreenClock, formatNavTime(region.zone, now));
     setText(ui.fullscreenHours, pad(parts.hours));
     setText(ui.fullscreenMinutes, pad(parts.minutes));
     setText(ui.fullscreenSeconds, pad(parts.seconds));
