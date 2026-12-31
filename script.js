@@ -33,8 +33,11 @@
     label: document.getElementById("indiaCountdownLabel"),
     countdown: document.getElementById("indiaCountdown"),
     celebration: document.getElementById("indiaCelebration"),
+    arrivalMessage: document.getElementById("indiaArrivalMessage"),
     card: document.getElementById("indiaCard"),
-    lastClockSecond: -1
+    lastClockSecond: -1,
+    arrivalStartedAt: null,
+    messageShown: false
   };
 
   const offsetFormatters = new Map();
@@ -151,10 +154,11 @@
   }
 
   function updateIndia(now, start, end) {
-    const parts = splitRemaining(getRemaining(now, end));
+    const remaining = getRemaining(now, end);
+    const parts = splitRemaining(remaining);
     const currentSecond = Math.floor(now / 1000);
+    const complete = now >= end;
 
-    // Local clock text changes once a second; the countdown remains millisecond-live.
     if (india.lastClockSecond !== currentSecond) {
       setText(india.time, formatLocalTime(india.zone, now));
       setText(india.date, formatLocalDate(india.zone, now));
@@ -165,16 +169,37 @@
     setText(india.minutes, pad(parts.minutes));
     setText(india.seconds, pad(parts.seconds));
     setText(india.milliseconds, pad(parts.millis, 3));
-
     updateProgress(india, getYearProgress(now, start, end), now, end);
 
-    const complete = now >= end;
-    india.countdown.hidden = complete;
-    india.celebration.hidden = !complete;
-    setText(india.label, complete ? "THE YEAR HAS TURNED" : "COUNTING DOWN TO 2027");
-    document.title = complete ? "Happy New Year 2027 — Midnight" : "Midnight — New Year, everywhere";
-  }
+    if (!complete) return;
 
+    // Trigger the five-second arrival scene only when midnight has just happened.
+    // A visitor opening the page later sees the finished greeting immediately.
+    if (india.arrivalStartedAt === null) {
+      india.arrivalStartedAt = now;
+      india.countdown.hidden = true;
+      india.celebration.hidden = false;
+
+      if (now - end < 5000) {
+        india.card.classList.add("is-arrival");
+        india.celebration.classList.add("is-arriving");
+      } else {
+        india.messageShown = true;
+        india.celebration.classList.add("is-message");
+        india.arrivalMessage.hidden = false;
+      }
+    }
+
+    if (!india.messageShown && now - india.arrivalStartedAt >= 5000) {
+      india.messageShown = true;
+      india.celebration.classList.remove("is-arriving");
+      india.celebration.classList.add("is-message");
+      india.arrivalMessage.hidden = false;
+    }
+
+    setText(india.label, india.messageShown ? "A NEW YEAR BEGINS" : "WELCOME TO 2027");
+    document.title = "Happy New Year 2027 — Midnight";
+  }
   function buildCityCard(region) {
     const card = document.createElement("article");
     card.className = "city-card";
@@ -186,7 +211,7 @@
       '</div>' +
       '<p class="city-countdown-label">TIME UNTIL LOCAL MIDNIGHT</p>' +
       '<div class="city-countdown"><span class="city-countdown-value">00:00:00</span><small class="city-countdown-ms">.000</small></div>' +
-      '<div class="city-card-complete">✦ 2027 has arrived</div>' +
+      '<div class="city-card-complete"><strong>✦ Happy New Year!</strong><small>Wishing you a bright year ahead.</small></div>' +
       '<div class="city-progress-row"><span>2026 COMPLETE</span><strong class="city-percent">0.0000000000%</strong></div>' +
       '<div class="progress-track city-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>';
 
