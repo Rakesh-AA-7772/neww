@@ -8,11 +8,13 @@ A live, lightweight New Year countdown for 2026 → 2027, built with plain HTML,
 - Country navigation grouped by Asia & Gulf, Europe, Americas, and Oceania.
 - Persistent left-side country navigation on desktop and a compact grouped country picker on mobile.
 - A focused countdown view that follows the selected location's own local midnight.
+- Optional fullscreen presentation with a mobile-friendly focus-mode fallback; Escape exits focus mode.
 - Hours, minutes, seconds, and a three-digit millisecond display.
 - Ten-decimal 2026 completion percentage for the selected location.
 - Three escalating countdown phases: the final 10 minutes, final 60 seconds, and final 10 seconds.
 - A five-second 2027 arrival scene followed by the personal greeting at each location's own midnight.
 - IANA time-zone calculations using the browser's time-zone database, including daylight-saving offsets.
+- Reduced-motion support and responsive layouts for small screens.
 - No frameworks, build step, external libraries, or runtime dependencies.
 
 ## Run locally
