@@ -68,7 +68,8 @@ button { font: inherit; }
 .intro-copy { max-width: 325px; margin: 0 0 5px; color: #8997ad; font-size: 13px; line-height: 1.75; }
 .dashboard-layout { display: grid; grid-template-columns: 268px minmax(0, 1fr); align-items: stretch; gap: 18px; }
 .country-sidebar {
-  position: sticky; top: 18px; align-self: start; padding: 21px 16px 15px;
+  position: sticky; top: 18px; align-self: start; max-height: calc(100vh - 36px); overflow-y: auto; overscroll-behavior: contain;
+  padding: 21px 16px 15px; scrollbar-width: thin; scrollbar-color: rgba(126, 166, 210, .28) transparent;
   border: 1px solid var(--line); border-radius: 19px; background: linear-gradient(155deg, rgba(17, 28, 44, .96), rgba(10, 17, 28, .96));
   box-shadow: 0 20px 65px rgba(0, 0, 0, .22);
 }
