@@ -33,6 +33,16 @@
 
   const ui = {
     appShell: document.querySelector(".app-shell"),
+    fullscreenStage: document.getElementById("fullscreenStage"),
+    fullscreenCountry: document.getElementById("fullscreenCountry"),
+    fullscreenClock: document.getElementById("fullscreenClock"),
+    fullscreenHours: document.getElementById("fullscreenHours"),
+    fullscreenMinutes: document.getElementById("fullscreenMinutes"),
+    fullscreenSeconds: document.getElementById("fullscreenSeconds"),
+    fullscreenMilliseconds: document.getElementById("fullscreenMilliseconds"),
+    fullscreenPercent: document.getElementById("fullscreenPercent"),
+    fullscreenProgressFill: document.getElementById("fullscreenProgressFill"),
+    fullscreenExit: document.getElementById("fullscreenExit"),
     fullscreenToggle: document.getElementById("fullscreenToggle"),
     fullscreenLabel: document.querySelector(".fullscreen-label"),
     focus: document.getElementById("focusPanel"),
@@ -201,6 +211,7 @@
 
   function syncFullscreenControl() {
     const active = Boolean(getFullscreenElement()) || document.body.classList.contains("focus-mode");
+    ui.fullscreenStage.hidden = !active;
     ui.fullscreenToggle.setAttribute("aria-pressed", String(active));
     ui.fullscreenToggle.setAttribute("aria-label", active ? "Exit full screen view" : "Enter full screen view");
     ui.fullscreenToggle.title = active ? "Exit full screen view (Esc)" : "Enter full screen view";
@@ -370,6 +381,18 @@
     setText(ui.seconds, pad(parts.seconds));
     setText(ui.milliseconds, pad(parts.millis, 3));
     setText(ui.yearPercent, percent.toFixed(10) + "%");
+    setText(ui.fullscreenCountry, region.name);
+    setText(ui.fullscreenClock, formatNavTime(region.zone, now));
+    setText(ui.fullscreenHours, pad(parts.hours));
+    setText(ui.fullscreenMinutes, pad(parts.minutes));
+    setText(ui.fullscreenSeconds, pad(parts.seconds));
+    setText(ui.fullscreenMilliseconds, pad(parts.millis, 3));
+    setText(ui.fullscreenPercent, percent.toFixed(10) + "%");
+    ui.fullscreenProgressFill.style.width = percent + "%";
+    ui.fullscreenStage.classList.toggle("phase-10m", phase === "phase-10m");
+    ui.fullscreenStage.classList.toggle("phase-60s", phase === "phase-60s");
+    ui.fullscreenStage.classList.toggle("phase-10s", phase === "phase-10s");
+    ui.fullscreenStage.classList.toggle("is-complete", complete);
     setText(ui.progressCaption, complete ? "2026 is complete in this time zone" : "A whole year, measured in real time");
     setText(ui.elapsedMeta, phase === "complete" ? "2027 HAS BEGUN HERE" : "LOCAL YEAR PROGRESS");
 
@@ -416,6 +439,7 @@
     buildNavigation("desktopCountryNav");
     buildNavigation("mobileCountryNav");
     ui.fullscreenToggle.addEventListener("click", toggleFullscreen);
+    ui.fullscreenExit.addEventListener("click", toggleFullscreen);
     document.addEventListener("fullscreenchange", handleFullscreenChange);
     document.addEventListener("webkitfullscreenchange", handleFullscreenChange);
     document.addEventListener("keydown", event => {
