@@ -7,21 +7,29 @@
 
   const regions = [
     { id: "india", name: "India", location: "New Delhi, India", zone: "Asia/Kolkata" },
+    { id: "nepal", name: "Nepal", location: "Kathmandu, Nepal", zone: "Asia/Kathmandu" },
     { id: "dubai", name: "Dubai", location: "Dubai, United Arab Emirates", zone: "Asia/Dubai" },
+    { id: "thailand", name: "Thailand", location: "Bangkok, Thailand", zone: "Asia/Bangkok" },
     { id: "singapore", name: "Singapore", location: "Singapore", zone: "Asia/Singapore" },
-    { id: "tokyo", name: "Tokyo", location: "Tokyo, Japan", zone: "Asia/Tokyo" },
+    { id: "japan", name: "Japan", location: "Tokyo, Japan", zone: "Asia/Tokyo" },
+    { id: "south-korea", name: "South Korea", location: "Seoul, South Korea", zone: "Asia/Seoul" },
     { id: "uk", name: "United Kingdom", location: "London, United Kingdom", zone: "Europe/London" },
     { id: "germany", name: "Germany", location: "Berlin, Germany", zone: "Europe/Berlin" },
+    { id: "france", name: "France", location: "Paris, France", zone: "Europe/Paris" },
+    { id: "egypt", name: "Egypt", location: "Cairo, Egypt", zone: "Africa/Cairo" },
+    { id: "kenya", name: "Kenya", location: "Nairobi, Kenya", zone: "Africa/Nairobi" },
     { id: "new-york", name: "New York", location: "New York, United States", zone: "America/New_York" },
     { id: "california", name: "California", location: "Los Angeles, United States", zone: "America/Los_Angeles" },
+    { id: "brazil", name: "Brazil", location: "São Paulo, Brazil", zone: "America/Sao_Paulo" },
     { id: "sydney", name: "Sydney", location: "Sydney, Australia", zone: "Australia/Sydney" },
     { id: "auckland", name: "Auckland", location: "Auckland, New Zealand", zone: "Pacific/Auckland" }
   ];
 
   const navigationGroups = [
-    { label: "ASIA & GULF", ids: ["india", "dubai", "singapore", "tokyo"] },
-    { label: "EUROPE", ids: ["uk", "germany"] },
-    { label: "AMERICAS", ids: ["new-york", "california"] },
+    { label: "ASIA & GULF", ids: ["india", "nepal", "dubai", "thailand", "singapore", "japan", "south-korea"] },
+    { label: "EUROPE", ids: ["uk", "germany", "france"] },
+    { label: "AFRICA", ids: ["egypt", "kenya"] },
+    { label: "AMERICAS", ids: ["new-york", "california", "brazil"] },
     { label: "OCEANIA", ids: ["sydney", "auckland"] }
   ];
 
