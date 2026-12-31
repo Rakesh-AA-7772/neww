@@ -111,9 +111,13 @@
   }
 
   function formatNavTime(timeZone, instant) {
-    return formatterFor(timeFormatters, "nav:" + timeZone, {
-      hour: "2-digit", minute: "2-digit", hourCycle: "h23"
-    }).format(new Date(instant));
+    const key = "nav:" + timeZone;
+    if (!timeFormatters.has(key)) {
+      timeFormatters.set(key, new Intl.DateTimeFormat("en-GB", {
+        timeZone, hour: "2-digit", minute: "2-digit", hourCycle: "h23"
+      }));
+    }
+    return timeFormatters.get(key).format(new Date(instant));
   }
 
   function formatLocalDate(timeZone, instant) {
@@ -291,8 +295,11 @@
     setText(ui.selectedName, region.name);
     setText(ui.selectedLocation, region.location);
     setText(ui.selectedZone, "IANA TIME ZONE · " + region.zone);
-    setText(ui.selectedTime, formatLocalTime(region.zone, now));
-    setText(ui.selectedDate, formatLocalDate(region.zone, now));
+    if (region.lastFocusSecond !== Math.floor(now / 1000)) {
+      setText(ui.selectedTime, formatLocalTime(region.zone, now));
+      setText(ui.selectedDate, formatLocalDate(region.zone, now));
+      region.lastFocusSecond = Math.floor(now / 1000);
+    }
     setText(ui.countdownOverline, copy.overline);
     setText(ui.countdownStatus, copy.status);
     setText(ui.phaseChip, copy.chip);
@@ -309,24 +316,23 @@
     ui.yearProgressFill.style.width = percent + "%";
     ui.yearProgress.setAttribute("aria-valuenow", percent.toFixed(10));
 
-    ui.focus.classList.remove("phase-10m", "phase-60s", "phase-10s", "is-complete", "is-arrival", "is-message");
-    document.body.classList.remove("phase-10m", "phase-60s", "phase-10s");
-    if (phase !== "normal" && phase !== "complete") {
-      ui.focus.classList.add(phase);
-      document.body.classList.add(phase);
-    }
+    const arriving = complete && now - region.end < 5000;
+    ui.focus.classList.toggle("phase-10m", phase === "phase-10m");
+    ui.focus.classList.toggle("phase-60s", phase === "phase-60s");
+    ui.focus.classList.toggle("phase-10s", phase === "phase-10s");
+    ui.focus.classList.toggle("is-complete", complete && !arriving);
+    ui.focus.classList.toggle("is-arrival", arriving);
+    ui.focus.classList.toggle("is-message", complete && !arriving);
+    document.body.classList.toggle("phase-10m", phase === "phase-10m");
+    document.body.classList.toggle("phase-60s", phase === "phase-60s");
+    document.body.classList.toggle("phase-10s", phase === "phase-10s");
 
     ui.countdownView.hidden = complete;
     ui.celebrationView.hidden = !complete;
-
     if (complete) {
-      const elapsed = now - region.end;
-      const arriving = elapsed < 5000;
       ui.celebrationView.classList.toggle("is-arriving", arriving);
       ui.celebrationView.classList.toggle("is-message", !arriving);
       ui.personalMessage.hidden = arriving;
-      if (arriving) ui.focus.classList.add("is-arrival");
-      else ui.focus.classList.add("is-complete", "is-message");
       document.title = "Happy New Year 2027 — " + region.name + " | Midnight";
     } else {
       document.title = "Midnight — " + region.name + " · 2026 to 2027";
