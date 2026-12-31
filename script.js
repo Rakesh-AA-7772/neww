@@ -535,6 +535,11 @@
   }
 
   function handleKeyboard(event) {
+    if (event.key === "Escape" && document.body.classList.contains("focus-mode")) {
+      document.body.classList.remove("focus-mode");
+      syncFullscreenControl();
+      return;
+    }
     if (event.altKey || event.ctrlKey || event.metaKey || isEditableTarget(event.target)) return;
 
     if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
@@ -702,12 +707,6 @@
     bindSwipeNavigation();
     document.addEventListener("fullscreenchange", handleFullscreenChange);
     document.addEventListener("webkitfullscreenchange", handleFullscreenChange);
-    document.addEventListener("keydown", event => {
-      if (event.key === "Escape" && document.body.classList.contains("focus-mode")) {
-        document.body.classList.remove("focus-mode");
-        syncFullscreenControl();
-      }
-    });
     syncFullscreenControl();
     selectRegion(selectedId);
     tick();
