@@ -369,3 +369,103 @@ body.phase-10s::before { opacity: .42; background-size: 27px 27px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+
+/* Fullscreen and compact focus view */
+.fullscreen-button {
+  min-height: 35px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 11px;
+  border: 1px solid rgba(130, 174, 226, .22);
+  border-radius: 9px;
+  color: #b9d4f2;
+  background: linear-gradient(145deg, rgba(27, 48, 73, .9), rgba(13, 25, 41, .9));
+  font-size: 8px;
+  font-weight: 850;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: border-color 180ms ease, color 180ms ease, background 180ms ease, transform 180ms ease;
+}
+.fullscreen-button:hover {
+  border-color: rgba(125, 193, 255, .52);
+  color: #f1f8ff;
+  background: rgba(51, 94, 141, .28);
+}
+.fullscreen-button:active { transform: scale(.97); }
+.fullscreen-button:focus-visible {
+  outline: 2px solid #8bcaff;
+  outline-offset: 3px;
+}
+.fullscreen-icon {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.app-shell:fullscreen,
+body.focus-mode .app-shell {
+  width: 100%;
+  min-height: 100vh;
+  padding: 0 clamp(18px, 3vw, 48px);
+  overflow-y: auto;
+  background:
+    radial-gradient(ellipse at 78% 8%, rgba(39, 83, 137, .18), transparent 34%),
+    #070b13;
+}
+.app-shell:fullscreen .intro,
+body.focus-mode .intro,
+.app-shell:fullscreen .footer,
+body.focus-mode .footer {
+  display: none;
+}
+.app-shell:fullscreen .app-main,
+body.focus-mode .app-main {
+  padding-top: 16px;
+}
+.app-shell:fullscreen .dashboard-layout,
+body.focus-mode .dashboard-layout {
+  min-height: calc(100dvh - 112px);
+}
+.app-shell:fullscreen .focus-panel,
+body.focus-mode .focus-panel {
+  min-height: calc(100dvh - 112px);
+}
+.app-shell:fullscreen .country-sidebar,
+body.focus-mode .country-sidebar {
+  top: 12px;
+}
+@media (max-width: 760px) {
+  .fullscreen-button { min-width: 36px; width: 36px; min-height: 34px; padding: 0; }
+  .fullscreen-label { display: none; }
+  .app-shell:fullscreen,
+  body.focus-mode .app-shell {
+    padding-inline: 12px;
+  }
+  .app-shell:fullscreen .app-main,
+  body.focus-mode .app-main {
+    padding-top: 10px;
+  }
+  .app-shell:fullscreen .dashboard-layout,
+  body.focus-mode .dashboard-layout {
+    min-height: auto;
+  }
+  .app-shell:fullscreen .focus-panel,
+  body.focus-mode .focus-panel {
+    min-height: calc(100dvh - 145px);
+  }
+}
+@media (max-width: 360px) {
+  .year-label { display: none; }
+  .countdown-display { gap: 3px; }
+  .digit-unit strong { font-size: 34px; letter-spacing: -2px; }
+  .countdown-display > i { font-size: 24px; }
+  .millis-unit { margin-left: -1px; }
+  .millis-unit strong { font-size: 18px; }
+  .millis-unit b { font-size: 19px; }
+}
