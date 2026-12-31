@@ -333,7 +333,7 @@
 
   function triggerMidnightEffects(region, now) {
     const elapsed = now - region.end;
-    if (elapsed < 0 || elapsed > 5000) return;
+    if (elapsed < 0 || elapsed >= 5000) return;
     const fullscreenActive = Boolean(getFullscreenElement()) || document.body.classList.contains("focus-mode");
 
     if (fullscreenActive && !region.fullscreenFireworksShown) {
