@@ -628,7 +628,7 @@ button, input { font: inherit; }
   margin-top: 14px;
   text-align: center;
 }
-.city-card-complete:not([hidden]) { display: block; }
+.city-card.is-complete .city-card-complete { display: block; }
 .city-arrival-art {
   position: absolute;
   z-index: -1;
