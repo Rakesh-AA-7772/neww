@@ -3,18 +3,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f5f5f7">
-  <meta name="description" content="A live New Year countdown across the world's time zones, with precise 2026 year progress.">
-  <title>Midnight — New Year, everywhere</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <meta name="theme-color" content="#080d17">
+  <meta name="description" content="A live New Year countdown across the world's time zones.">
+  <title>Midnight — 2026 to 2027</title>
   <link rel="stylesheet" href="styles.css">
   <script src="script.js" defer></script>
 </head>
 <body>
-  <div class="page-shell">
+  <div class="app-shell">
     <header class="topbar">
       <a class="wordmark" href="#" aria-label="Midnight home">
-        <span class="wordmark-icon" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span class="wordmark-icon" aria-hidden="true"><i></i><i></i><i></i></span>
         <span>midnight<span class="wordmark-period">.</span></span>
       </a>
       <div class="topbar-right">
@@ -23,93 +22,109 @@
       </div>
     </header>
 
-    <main>
+    <main class="app-main">
       <section class="intro">
-        <p class="eyebrow">ONE MOMENT · MANY TIME ZONES</p>
-        <h1>A new year is<br class="mobile-break"> on the horizon.</h1>
-        <p class="intro-copy">Every second brings us closer. Follow the final moments of 2026 around the world.</p>
+        <div>
+          <p class="eyebrow">ONE PLANET · TEN MIDNIGHTS</p>
+          <h1>Every second<br><span>brings us closer.</span></h1>
+        </div>
+        <p class="intro-copy">Follow the final moments of 2026, one time zone at a time. Choose a country and step into its midnight.</p>
       </section>
 
-      <section class="hero-card" id="indiaCard" aria-labelledby="indiaHeading">
-        <div class="hero-glow" aria-hidden="true"></div>
-        <div class="hero-topline">
-          <div>
-            <p class="hero-kicker">YOUR FIRST MIDNIGHT</p>
-            <h2 id="indiaHeading">India <span class="hero-city">· New Delhi</span></h2>
-          </div>
-          <div class="hero-timezone">
-            <span class="timezone-label">INDIA STANDARD TIME</span>
-            <time id="indiaLocalTime">--:--:--</time>
-            <span id="indiaLocalDate" class="hero-local-date">Thursday, 31 December</span>
-          </div>
+      <details class="mobile-picker" id="mobileCountryPicker">
+        <summary>
+          <span class="picker-icon" aria-hidden="true">◎</span>
+          <span class="picker-copy"><small>WATCHING</small><strong id="mobileSelectedName">India</strong></span>
+          <span class="picker-action">CHANGE COUNTRY <span aria-hidden="true">⌄</span></span>
+        </summary>
+        <div class="mobile-nav-menu">
+          <nav class="country-groups mobile-country-groups" id="mobileCountryNav" aria-label="Choose a country"></nav>
         </div>
+      </details>
 
-        <div class="countdown-wrap">
-          <p class="countdown-label" id="indiaCountdownLabel">COUNTING DOWN TO 2027</p>
-          <div class="countdown" id="indiaCountdown" aria-label="India New Year countdown">
-            <div class="time-unit"><span class="time-value" id="indiaHours">00</span><span class="time-caption">HOURS</span></div>
-            <span class="time-separator" aria-hidden="true">:</span>
-            <div class="time-unit"><span class="time-value" id="indiaMinutes">00</span><span class="time-caption">MINUTES</span></div>
-            <span class="time-separator" aria-hidden="true">:</span>
-            <div class="time-unit"><span class="time-value" id="indiaSeconds">00</span><span class="time-caption">SECONDS</span></div>
-            <span class="millisecond-separator" aria-hidden="true">.</span>
-            <div class="time-unit milliseconds-unit"><span class="time-value" id="indiaMilliseconds">000</span><span class="time-caption">MILLISECONDS</span></div>
+      <div class="dashboard-layout">
+        <aside class="country-sidebar" aria-label="World locations">
+          <div class="sidebar-heading">
+            <div><p class="eyebrow">EXPLORE</p><h2>World clock</h2></div>
+            <span class="location-count">10</span>
           </div>
-          <div class="celebration-stage" id="indiaCelebration" aria-live="polite" hidden>
-            <div class="arrival-art" aria-hidden="true">
-              <span class="arrival-ring ring-one"></span>
-              <span class="arrival-ring ring-two"></span>
-              <span class="arrival-ring ring-three"></span>
-              <span class="arrival-star star-one">✦</span>
-              <span class="arrival-star star-two">✧</span>
-              <span class="arrival-star star-three">✦</span>
-              <span class="arrival-star star-four">✧</span>
-              <span class="arrival-star star-five">✦</span>
-              <span class="arrival-star star-six">✧</span>
+          <p class="sidebar-note">Select a location to view its countdown.</p>
+          <nav class="country-groups" id="desktopCountryNav" aria-label="Choose a country"></nav>
+          <div class="sidebar-foot"><span class="sidebar-pulse"></span> ALL TIMES UPDATE LIVE</div>
+        </aside>
+
+        <section class="focus-panel" id="focusPanel" aria-labelledby="selectedName">
+          <div class="panel-grid" aria-hidden="true"></div>
+          <div class="panel-orbit orbit-a" aria-hidden="true"></div>
+          <div class="panel-orbit orbit-b" aria-hidden="true"></div>
+          <div class="panel-topline">
+            <div class="place-block">
+              <p class="panel-kicker">GLOBAL MIDNIGHT TRACKER</p>
+              <div class="place-heading">
+                <h2 id="selectedName">India</h2>
+                <span id="selectedLocation">New Delhi, India</span>
+              </div>
+              <p class="zone-label" id="selectedZone">IANA TIME ZONE · Asia/Kolkata</p>
             </div>
-            <div class="arrival-year">2027</div>
+            <div class="local-clock">
+              <span>LOCAL TIME</span>
+              <time id="selectedTime">--:--:--</time>
+              <small id="selectedDate">Thursday, 31 December 2026</small>
+            </div>
+          </div>
+
+          <div class="countdown-area" id="countdownView">
+            <div class="countdown-state">
+              <div>
+                <p class="countdown-overline" id="countdownOverline">COUNTING DOWN TO 2027</p>
+                <p class="countdown-status" id="countdownStatus">A new year is approaching.</p>
+              </div>
+              <span class="phase-chip" id="phaseChip">INCOMING</span>
+            </div>
+
+            <div class="countdown-display" role="timer" aria-label="Time remaining until local New Year">
+              <div class="digit-unit"><strong id="hours">00</strong><span>HOURS</span></div>
+              <i>:</i>
+              <div class="digit-unit"><strong id="minutes">00</strong><span>MINUTES</span></div>
+              <i>:</i>
+              <div class="digit-unit"><strong id="seconds">00</strong><span>SECONDS</span></div>
+              <div class="millis-unit"><b>.</b><strong id="milliseconds">000</strong><span>MILLISECONDS</span></div>
+            </div>
+
+            <div class="urgency-track" aria-hidden="true"><span id="urgencyFill"></span></div>
+            <div class="urgency-labels"><span>NOW</span><span id="urgencyHint">THE FINAL HOURS OF 2026</span><span>2027</span></div>
+          </div>
+
+          <div class="celebration-view" id="celebrationView" hidden aria-live="polite">
+            <div class="celebration-halo" aria-hidden="true"><span></span><span></span><span></span><i>✦</i><i>✧</i><i>✦</i></div>
+            <p class="celebration-overline">MIDNIGHT HAS ARRIVED</p>
+            <strong class="arrival-year">2027</strong>
             <p class="arrival-caption">A new chapter begins.</p>
-            <div class="arrival-message" id="indiaArrivalMessage" hidden>
+            <div class="personal-message" id="personalMessage" hidden>
               <h3>Happy New Year.</h3>
               <p>I hope this year brings you the courage to begin, the focus to keep growing, and the curiosity to chase what once felt impossible. Here’s to new beginnings and making every moment count.</p>
-              <span class="arrival-signoff">— A. RAKESH</span>
+              <span>— A. RAKESH</span>
             </div>
           </div>
-        </div>
 
-        <div class="hero-progress">
-          <div class="progress-heading">
-            <span>2026 COMPLETION</span>
-            <strong id="indiaPercent">0.0000000000%</strong>
+          <div class="panel-bottom">
+            <div class="year-progress-heading">
+              <div><span class="progress-kicker">2026 COMPLETION</span><strong id="yearPercent">0.0000000000%</strong></div>
+              <span class="progress-caption" id="progressCaption">A whole year, measured in real time</span>
+            </div>
+            <div class="year-progress-track" id="yearProgress" role="progressbar" aria-label="2026 completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="yearProgressFill"></span></div>
+            <div class="panel-bottom-meta"><span>JAN 01, 2026</span><span id="elapsedMeta">LOCAL YEAR PROGRESS</span><span>JAN 01, 2027</span></div>
           </div>
-          <div class="progress-track hero-progress-track" role="progressbar" id="indiaProgress" aria-label="2026 completion in India" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-            <span id="indiaProgressFill"></span>
-          </div>
-          <div class="progress-foot">
-            <span>JAN 01, 2026</span>
-            <span id="indiaProgressFoot">One year, measured to the millisecond</span>
-            <span>JAN 01, 2027</span>
-          </div>
-        </div>
-      </section>
+          <div class="panel-corner-mark" aria-hidden="true">M / 27</div>
+        </section>
+      </div>
 
-      <section class="world-section" aria-labelledby="worldHeading">
-        <div class="section-heading">
-          <div>
-            <p class="eyebrow">THE WORLD CLOCK</p>
-            <h2 id="worldHeading">Midnight, around the world.</h2>
-          </div>
-          <p class="section-note">All countdowns use the location's own local midnight.</p>
-        </div>
-        <div class="city-grid" id="cityGrid"></div>
-      </section>
+      <footer class="footer">
+        <span class="footer-credit">Made by <strong>A. RAKESH</strong></span>
+        <span>One year. Many moments. One new beginning.</span>
+        <span>Local time zones · Live countdown</span>
+      </footer>
     </main>
-
-    <footer class="footer">
-      <span class="footer-credit">Made by <strong>RAKESH</strong></span>
-      <span>Made for the final seconds of 2026.</span>
-      <span>Local time zones · Live to the millisecond</span>
-    </footer>
   </div>
 </body>
 </html>
