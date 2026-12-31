@@ -211,7 +211,13 @@
       '</div>' +
       '<p class="city-countdown-label">TIME UNTIL LOCAL MIDNIGHT</p>' +
       '<div class="city-countdown"><span class="city-countdown-value">00:00:00</span><small class="city-countdown-ms">.000</small></div>' +
-      '<div class="city-card-complete"><strong>✦ Happy New Year!</strong><small>Wishing you a bright year ahead.</small></div>' +
+      '<div class="city-card-complete" aria-live="polite">' +
+        '<div class="city-arrival-art" aria-hidden="true"><span></span><span></span><span></span><i>✦</i><i>✧</i></div>' +
+        '<strong class="city-arrival-year">2027</strong>' +
+        '<small class="city-arrival-caption">A new chapter begins.</small>' +
+        '<div class="city-arrival-message" hidden><strong>Happy New Year.</strong>' +
+          '<p>I hope this year brings you the courage to begin, the focus to keep growing, and the curiosity to chase what once felt impossible. Here’s to new beginnings and making every moment count.</p>' +
+          '<span>— A. RAKESH</span></div></div>' +
       '<div class="city-progress-row"><span>2026 COMPLETE</span><strong class="city-percent">0.0000000000%</strong></div>' +
       '<div class="progress-track city-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>';
 
@@ -224,9 +230,12 @@
       milliseconds: card.querySelector(".city-countdown-ms"),
       percent: card.querySelector(".city-percent"),
       fill: card.querySelector(".city-progress-track span"),
-      progress: card.querySelector(".city-progress-track")
+      progress: card.querySelector(".city-progress-track"),
+      arrivalMessage: card.querySelector(".city-arrival-message")
     };
     region.lastClockSecond = -1;
+    region.arrivalStartedAt = null;
+    region.messageShown = false;
     region.start = localNewYearUtc(TRACKED_YEAR, region.zone);
     region.end = localNewYearUtc(NEXT_YEAR, region.zone);
     return card;
@@ -251,6 +260,28 @@
     region.elements.fill.style.width = percent + "%";
     region.elements.progress.setAttribute("aria-valuenow", percent.toFixed(10));
     region.elements.card.classList.toggle("is-complete", complete);
+
+    if (!complete) return;
+
+    // Each location owns its own arrival timer, tied to its own local midnight.
+    // Visitors arriving after the five-second intro get the finished greeting immediately.
+    if (region.arrivalStartedAt === null) {
+      region.arrivalStartedAt = now;
+      if (now - region.end < 5000) {
+        region.elements.card.classList.add("is-arriving");
+      } else {
+        region.messageShown = true;
+        region.elements.card.classList.add("is-message");
+        region.elements.arrivalMessage.hidden = false;
+      }
+    }
+
+    if (!region.messageShown && now - region.arrivalStartedAt >= 5000) {
+      region.messageShown = true;
+      region.elements.card.classList.remove("is-arriving");
+      region.elements.card.classList.add("is-message");
+      region.elements.arrivalMessage.hidden = false;
+    }
   }
 
   function boot() {
