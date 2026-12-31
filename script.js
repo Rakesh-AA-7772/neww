@@ -33,6 +33,11 @@
 
   const ui = {
     appShell: document.querySelector(".app-shell"),
+    shareButton: document.getElementById("shareCountryButton"),
+    shareToast: document.getElementById("shareToast"),
+    countryPulse: document.getElementById("countryPulse"),
+    fireworksCanvas: document.getElementById("fireworksCanvas"),
+    fullscreenFireworks: document.getElementById("fullscreenFireworks"),
     fullscreenStage: document.getElementById("fullscreenStage"),
     fullscreenCountry: document.getElementById("fullscreenCountry"),
     fullscreenHours: document.getElementById("fullscreenHours"),
@@ -144,6 +149,200 @@
 
   function setText(element, value) {
     if (element && element.textContent !== value) element.textContent = value;
+  }
+
+  function setDigit(element, value) {
+    const next = String(value);
+    if (!element || element.textContent === next) return;
+    element.textContent = next;
+    element.classList.remove("digit-tick");
+    void element.offsetWidth;
+    element.classList.add("digit-tick");
+  }
+
+  function rememberCountry(id) {
+    try {
+      window.localStorage.setItem("midnight:last-country", id);
+    } catch (error) {
+      // Storage may be blocked; country selection still works for this visit.
+    }
+    try {
+      const url = new URL(window.location.href);
+      if (url.searchParams.get("country") !== id) {
+        url.searchParams.set("country", id);
+        window.history.replaceState({}, "", url);
+      }
+    } catch (error) {
+      // URL updates are optional in restricted embedded browsers.
+    }
+  }
+
+  function initialCountry() {
+    try {
+      const requested = new URLSearchParams(window.location.search).get("country");
+      if (byId.has(requested)) return requested;
+    } catch (error) {
+      // Continue with the remembered country if URL parsing is unavailable.
+    }
+    try {
+      const remembered = window.localStorage.getItem("midnight:last-country");
+      if (byId.has(remembered)) return remembered;
+    } catch (error) {
+      // Storage may be blocked.
+    }
+    return "india";
+  }
+
+  function showShareToast(message) {
+    setText(ui.shareToast, message);
+    ui.shareToast.hidden = false;
+    ui.shareToast.classList.remove("is-visible");
+    void ui.shareToast.offsetWidth;
+    ui.shareToast.classList.add("is-visible");
+    window.clearTimeout(showShareToast.timeoutId);
+    showShareToast.timeoutId = window.setTimeout(() => {
+      ui.shareToast.classList.remove("is-visible");
+      ui.shareToast.hidden = true;
+    }, 2400);
+  }
+
+  async function shareCurrentCountry() {
+    const region = byId.get(selectedId);
+    const url = new URL(window.location.href);
+    url.searchParams.set("country", region.id);
+    const shareData = {
+      title: region.name + " — Midnight countdown",
+      text: "Follow " + region.name + "'s live countdown to 2027.",
+      url: url.toString()
+    };
+
+    if (navigator.share) {
+      try {
+        await navigator.share(shareData);
+      } catch (error) {
+        if (error && error.name !== "AbortError") showShareToast("Could not open the share sheet");
+      }
+      return;
+    }
+
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(shareData.url);
+      } else {
+        const field = document.createElement("textarea");
+        field.value = shareData.url;
+        field.setAttribute("readonly", "");
+        field.style.position = "fixed";
+        field.style.opacity = "0";
+        document.body.appendChild(field);
+        field.select();
+        const copied = document.execCommand("copy");
+        field.remove();
+        if (!copied) throw new Error("Clipboard copy was unavailable");
+      }
+      showShareToast("Countdown link copied");
+    } catch (error) {
+      showShareToast("Sharing is unavailable in this browser");
+    }
+  }
+
+  function startFireworks(canvas) {
+    if (!canvas || (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
+    const bounds = canvas.getBoundingClientRect();
+    if (bounds.width < 2 || bounds.height < 2) return;
+
+    const context = canvas.getContext("2d");
+    if (!context) return;
+    const ratio = Math.min(window.devicePixelRatio || 1, 1.75);
+    const width = bounds.width;
+    const height = bounds.height;
+    canvas.width = Math.round(width * ratio);
+    canvas.height = Math.round(height * ratio);
+    context.setTransform(ratio, 0, 0, ratio, 0, 0);
+
+    const particles = [];
+    const palette = [198, 211, 224, 267, 340, 43];
+    const beganAt = performance.now();
+    let burstIndex = 0;
+    let nextBurstAt = 0;
+
+    function burst() {
+      const centerX = width * (0.16 + Math.random() * 0.68);
+      const centerY = height * (0.18 + Math.random() * 0.42);
+      const hue = palette[Math.floor(Math.random() * palette.length)];
+      const count = 42 + Math.floor(Math.random() * 18);
+      for (let i = 0; i < count; i += 1) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.12;
+        const speed = 1.0 + Math.random() * 3.1;
+        particles.push({
+          x: centerX, y: centerY,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          life: 48 + Math.random() * 24,
+          maxLife: 72,
+          hue: hue + (Math.random() - 0.5) * 18,
+          size: 1 + Math.random() * 1.3
+        });
+      }
+    }
+
+    function draw(timestamp) {
+      const elapsed = timestamp - beganAt;
+      context.clearRect(0, 0, width, height);
+
+      if (elapsed >= nextBurstAt && burstIndex < 5) {
+        burst();
+        burstIndex += 1;
+        nextBurstAt += 620 + Math.random() * 180;
+      }
+
+      context.save();
+      context.globalCompositeOperation = "lighter";
+      for (let i = particles.length - 1; i >= 0; i -= 1) {
+        const particle = particles[i];
+        particle.x += particle.vx;
+        particle.y += particle.vy;
+        particle.vx *= 0.986;
+        particle.vy = particle.vy * 0.986 + 0.026;
+        particle.life -= 1;
+
+        if (particle.life <= 0) {
+          particles.splice(i, 1);
+          continue;
+        }
+
+        const alpha = Math.min(1, particle.life / 14) * Math.min(1, particle.life / particle.maxLife * 1.7);
+        context.beginPath();
+        context.fillStyle = "hsla(" + particle.hue + ", 96%, 76%, " + alpha + ")";
+        context.shadowColor = "hsla(" + particle.hue + ", 100%, 70%, " + alpha + ")";
+        context.shadowBlur = 9;
+        context.arc(particle.x, particle.y, particle.size, 0, Math.PI * 2);
+        context.fill();
+      }
+      context.restore();
+
+      if (elapsed < 5200 || particles.length) {
+        window.requestAnimationFrame(draw);
+      } else {
+        context.clearRect(0, 0, width, height);
+      }
+    }
+
+    window.requestAnimationFrame(draw);
+  }
+
+  function triggerMidnightEffects(region, now) {
+    const elapsed = now - region.end;
+    if (elapsed < 0 || elapsed > 6500) return;
+    const fullscreenActive = Boolean(getFullscreenElement()) || document.body.classList.contains("focus-mode");
+
+    if (fullscreenActive && !region.fullscreenFireworksShown) {
+      region.fullscreenFireworksShown = true;
+      startFireworks(ui.fullscreenFireworks);
+    } else if (!fullscreenActive && !region.mainFireworksShown) {
+      region.mainFireworksShown = true;
+      startFireworks(ui.fireworksCanvas);
+    }
   }
 
   function splitRemaining(milliseconds) {
@@ -309,7 +508,10 @@
     if (!byId.has(id)) return;
     selectedId = id;
     const region = byId.get(id);
+    rememberCountry(id);
     setText(ui.mobileSelectedName, region.name);
+    ui.shareButton.title = "Share " + region.name + " countdown";
+    ui.shareButton.setAttribute("aria-label", "Share " + region.name + " countdown");
     ui.mobilePicker.open = false;
 
     for (const item of regions) {
@@ -321,6 +523,55 @@
     }
 
     renderFocus(region, Date.now());
+  }
+
+  function isEditableTarget(target) {
+    return Boolean(target && (
+      target.isContentEditable ||
+      target.tagName === "INPUT" ||
+      target.tagName === "TEXTAREA" ||
+      target.tagName === "SELECT"
+    ));
+  }
+
+  function handleKeyboard(event) {
+    if (event.altKey || event.ctrlKey || event.metaKey || isEditableTarget(event.target)) return;
+
+    if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+      event.preventDefault();
+      const currentIndex = regions.findIndex(region => region.id === selectedId);
+      const direction = event.key === "ArrowRight" ? 1 : -1;
+      const nextIndex = (currentIndex + direction + regions.length) % regions.length;
+      selectRegion(regions[nextIndex].id);
+      return;
+    }
+
+    if (event.key.toLowerCase() === "f" && !event.repeat) {
+      event.preventDefault();
+      toggleFullscreen();
+    }
+  }
+
+  function bindSwipeNavigation() {
+    let start = null;
+    ui.focus.style.touchAction = "pan-y";
+    ui.focus.addEventListener("pointerdown", event => {
+      if (event.pointerType !== "touch" || isEditableTarget(event.target)) return;
+      if (event.target.closest("button, a, input, textarea, select")) return;
+      start = { x: event.clientX, y: event.clientY, id: event.pointerId };
+    });
+    ui.focus.addEventListener("pointerup", event => {
+      if (!start || event.pointerId !== start.id) return;
+      const deltaX = event.clientX - start.x;
+      const deltaY = event.clientY - start.y;
+      start = null;
+      if (Math.abs(deltaX) < 55 || Math.abs(deltaX) < Math.abs(deltaY) * 1.25) return;
+      const currentIndex = regions.findIndex(region => region.id === selectedId);
+      const direction = deltaX < 0 ? 1 : -1;
+      const nextIndex = (currentIndex + direction + regions.length) % regions.length;
+      selectRegion(regions[nextIndex].id);
+    });
+    ui.focus.addEventListener("pointercancel", () => { start = null; });
   }
 
   function updateRegion(region, now) {
@@ -375,15 +626,15 @@
     setText(ui.countdownStatus, copy.status);
     setText(ui.phaseChip, copy.chip);
     setText(ui.urgencyHint, copy.hint);
-    setText(ui.hours, pad(parts.hours));
-    setText(ui.minutes, pad(parts.minutes));
-    setText(ui.seconds, pad(parts.seconds));
+    setDigit(ui.hours, pad(parts.hours));
+    setDigit(ui.minutes, pad(parts.minutes));
+    setDigit(ui.seconds, pad(parts.seconds));
     setText(ui.milliseconds, pad(parts.millis, 3));
     setText(ui.yearPercent, percent.toFixed(10) + "%");
     setText(ui.fullscreenCountry, region.name);
-    setText(ui.fullscreenHours, pad(parts.hours));
-    setText(ui.fullscreenMinutes, pad(parts.minutes));
-    setText(ui.fullscreenSeconds, pad(parts.seconds));
+    setDigit(ui.fullscreenHours, pad(parts.hours));
+    setDigit(ui.fullscreenMinutes, pad(parts.minutes));
+    setDigit(ui.fullscreenSeconds, pad(parts.seconds));
     setText(ui.fullscreenMilliseconds, pad(parts.millis, 3));
     setText(ui.fullscreenPercent, percent.toFixed(10) + "%");
     ui.fullscreenProgressFill.style.width = percent + "%";
@@ -402,6 +653,10 @@
     ui.focus.classList.toggle("phase-10m", phase === "phase-10m");
     ui.focus.classList.toggle("phase-60s", phase === "phase-60s");
     ui.focus.classList.toggle("phase-10s", phase === "phase-10s");
+    ui.countryPulse.classList.toggle("phase-10m", phase === "phase-10m");
+    ui.countryPulse.classList.toggle("phase-60s", phase === "phase-60s");
+    ui.countryPulse.classList.toggle("phase-10s", phase === "phase-10s");
+    ui.countryPulse.classList.toggle("is-complete", complete);
     ui.focus.classList.toggle("is-complete", complete && !arriving);
     ui.focus.classList.toggle("is-arrival", arriving);
     ui.focus.classList.toggle("is-message", complete && !arriving);
@@ -412,6 +667,7 @@
     ui.countdownView.hidden = complete;
     ui.celebrationView.hidden = !complete;
     if (complete) {
+      triggerMidnightEffects(region, now);
       ui.celebrationView.classList.toggle("is-arriving", arriving);
       ui.celebrationView.classList.toggle("is-message", !arriving);
       ui.personalMessage.hidden = arriving;
@@ -434,10 +690,14 @@
       region.lastSecond = -1;
     }
 
+    selectedId = initialCountry();
     buildNavigation("desktopCountryNav");
     buildNavigation("mobileCountryNav");
+    ui.shareButton.addEventListener("click", shareCurrentCountry);
     ui.fullscreenToggle.addEventListener("click", toggleFullscreen);
     ui.fullscreenExit.addEventListener("click", toggleFullscreen);
+    document.addEventListener("keydown", handleKeyboard);
+    bindSwipeNavigation();
     document.addEventListener("fullscreenchange", handleFullscreenChange);
     document.addEventListener("webkitfullscreenchange", handleFullscreenChange);
     document.addEventListener("keydown", event => {
