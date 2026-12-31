@@ -33,7 +33,8 @@
     label: document.getElementById("indiaCountdownLabel"),
     countdown: document.getElementById("indiaCountdown"),
     celebration: document.getElementById("indiaCelebration"),
-    card: document.getElementById("indiaCard")
+    card: document.getElementById("indiaCard"),
+    lastClockSecond: -1
   };
 
   const offsetFormatters = new Map();
@@ -74,8 +75,7 @@
     return localAsUtc - Math.floor(instant / 1000) * 1000;
   }
 
-  // Converts local midnight on January 1 into an exact UTC timestamp.
-  // Re-checking the offset makes the conversion safe across DST boundaries.
+  // Convert local January 1 midnight into UTC, including the zone's actual offset.
   function localNewYearUtc(year, timeZone) {
     const localMidnightAsUtc = Date.UTC(year, 0, 1, 0, 0, 0, 0);
     let candidate = localMidnightAsUtc;
@@ -101,7 +101,7 @@
       hour: "2-digit",
       minute: "2-digit",
       second: "2-digit",
-      hour12: false,
+      hourCycle: "h23",
       timeZoneName: "short"
     }).format(new Date(instant));
   }
@@ -113,11 +113,6 @@
       month: "long",
       year: "numeric"
     }).format(new Date(instant));
-  }
-
-  function yearFor(timeZone, instant) {
-    const formatter = formatterFor(yearFormatters, timeZone, { year: "numeric" });
-    return Number(formatter.format(new Date(instant)));
   }
 
   function pad(value, length = 2) {
@@ -139,35 +134,39 @@
 
   function splitRemaining(milliseconds) {
     const whole = Math.max(0, Math.floor(milliseconds));
-    const hours = Math.floor(whole / 3_600_000);
-    const minutes = Math.floor((whole % 3_600_000) / 60_000);
-    const seconds = Math.floor((whole % 60_000) / 1_000);
-    const millis = whole % 1_000;
-    return { hours, minutes, seconds, millis };
+    return {
+      hours: Math.floor(whole / 3_600_000),
+      minutes: Math.floor((whole % 3_600_000) / 60_000),
+      seconds: Math.floor((whole % 60_000) / 1_000),
+      millis: whole % 1_000
+    };
   }
 
   function updateProgress(elements, percent, now, end) {
     const bounded = Math.min(100, Math.max(0, percent));
-    const formatted = bounded.toFixed(10) + "%";
-    setText(elements.percent, formatted);
-    if (elements.fill) elements.fill.style.width = bounded + "%";
-    if (elements.progress) {
-      elements.progress.setAttribute("aria-valuenow", bounded.toFixed(10));
-    }
-    if (elements.card) elements.card.classList.toggle("is-complete", now >= end);
+    setText(elements.percent, bounded.toFixed(10) + "%");
+    elements.fill.style.width = bounded + "%";
+    elements.progress.setAttribute("aria-valuenow", bounded.toFixed(10));
+    elements.card.classList.toggle("is-complete", now >= end);
   }
 
-  function updateIndia(now, start, end, remaining) {
-    const parts = splitRemaining(remaining);
-    setText(india.time, formatLocalTime(india.zone, now));
-    setText(india.date, formatLocalDate(india.zone, now));
+  function updateIndia(now, start, end) {
+    const parts = splitRemaining(getRemaining(now, end));
+    const currentSecond = Math.floor(now / 1000);
+
+    // Local clock text changes once a second; the countdown remains millisecond-live.
+    if (india.lastClockSecond !== currentSecond) {
+      setText(india.time, formatLocalTime(india.zone, now));
+      setText(india.date, formatLocalDate(india.zone, now));
+      india.lastClockSecond = currentSecond;
+    }
+
     setText(india.hours, pad(parts.hours));
     setText(india.minutes, pad(parts.minutes));
     setText(india.seconds, pad(parts.seconds));
     setText(india.milliseconds, pad(parts.millis, 3));
 
-    const percent = getYearProgress(now, start, end);
-    updateProgress(india, percent, now, end);
+    updateProgress(india, getYearProgress(now, start, end), now, end);
 
     const complete = now >= end;
     india.countdown.hidden = complete;
@@ -202,26 +201,30 @@
       fill: card.querySelector(".city-progress-track span"),
       progress: card.querySelector(".city-progress-track")
     };
+    region.lastClockSecond = -1;
+    region.start = localNewYearUtc(TRACKED_YEAR, region.zone);
+    region.end = localNewYearUtc(NEXT_YEAR, region.zone);
     return card;
   }
 
   function updateRegion(region, now) {
-    const start = localNewYearUtc(TRACKED_YEAR, region.zone);
-    const end = localNewYearUtc(NEXT_YEAR, region.zone);
-    const remaining = getRemaining(now, end);
+    const remaining = getRemaining(now, region.end);
     const parts = splitRemaining(remaining);
-    const complete = now >= end;
+    const complete = now >= region.end;
 
-    setText(region.elements.time, formatLocalTime(region.zone, now));
+    if (region.lastClockSecond !== Math.floor(now / 1000)) {
+      setText(region.elements.time, formatLocalTime(region.zone, now));
+      region.lastClockSecond = Math.floor(now / 1000);
+    }
+
     setText(region.elements.countdown,
       pad(parts.hours) + ":" + pad(parts.minutes) + ":" + pad(parts.seconds));
     setText(region.elements.milliseconds, "." + pad(parts.millis, 3));
 
-    const percent = getYearProgress(now, start, end);
-    const bounded = Math.min(100, Math.max(0, percent));
-    setText(region.elements.percent, bounded.toFixed(10) + "%");
-    region.elements.fill.style.width = bounded + "%";
-    region.elements.progress.setAttribute("aria-valuenow", bounded.toFixed(10));
+    const percent = Math.min(100, Math.max(0, getYearProgress(now, region.start, region.end)));
+    setText(region.elements.percent, percent.toFixed(10) + "%");
+    region.elements.fill.style.width = percent + "%";
+    region.elements.progress.setAttribute("aria-valuenow", percent.toFixed(10));
     region.elements.card.classList.toggle("is-complete", complete);
   }
 
@@ -234,7 +237,7 @@
 
     function tick() {
       const now = Date.now();
-      updateIndia(now, indiaStart, indiaEnd, getRemaining(now, indiaEnd));
+      updateIndia(now, indiaStart, indiaEnd);
       for (const region of regions) updateRegion(region, now);
     }
 
