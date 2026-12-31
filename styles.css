@@ -875,3 +875,202 @@ body.focus-mode { min-height: 100vh; min-height: 100dvh; overflow: hidden; }
   .celebration-view.is-arriving::after { animation: none !important; }
   .fireworks-canvas { display: none !important; }
 }
+
+
+/* Stronger countdown energy: the urgency now comes from light, depth and pulse,
+   not just a change in text colour. */
+.focus-panel.phase-10m {
+  border-color: rgba(255, 196, 119, .58);
+  box-shadow: 0 24px 90px rgba(0, 0, 0, .4), 0 0 0 1px rgba(255, 190, 104, .13),
+    0 0 42px rgba(255, 165, 73, .2), 0 0 105px rgba(255, 173, 91, .11),
+    inset 0 0 42px rgba(255, 187, 111, .075);
+  animation: warmCountdownGlow 2.7s ease-in-out infinite;
+}
+.focus-panel.phase-10m::after,
+.fullscreen-stage.phase-10m::after {
+  opacity: .88;
+  animation: warmAuraGlow 3.1s ease-in-out infinite, atmosphereDrift 22s ease-in-out infinite alternate;
+}
+.focus-panel.phase-10m .digit-unit strong {
+  text-shadow: 0 0 22px rgba(255, 191, 112, .32), 0 0 58px rgba(255, 157, 75, .2);
+  animation: warmDigitGlow 2.7s ease-in-out infinite;
+}
+.focus-panel.phase-10m .urgency-track span,
+.focus-panel.phase-10m .year-progress-track span,
+.fullscreen-stage.phase-10m .fullscreen-progress span {
+  box-shadow: 0 0 12px rgba(255, 183, 100, .75), 0 0 30px rgba(255, 151, 71, .44);
+}
+.focus-panel.phase-10m .phase-chip {
+  box-shadow: 0 0 18px rgba(255, 173, 85, .17), inset 0 0 14px rgba(255, 193, 111, .08);
+}
+
+.focus-panel.phase-60s {
+  border-color: rgba(255, 133, 108, .75);
+  box-shadow: 0 24px 100px rgba(0, 0, 0, .45), 0 0 0 1px rgba(255, 113, 88, .2),
+    0 0 55px rgba(255, 78, 67, .27), 0 0 130px rgba(255, 71, 72, .16),
+    inset 0 0 65px rgba(255, 100, 89, .11);
+  animation: hotCountdownGlow 1.35s ease-in-out infinite;
+}
+.focus-panel.phase-60s::after,
+.fullscreen-stage.phase-60s::after {
+  opacity: 1;
+  animation: hotAuraGlow 1.55s ease-in-out infinite, atmosphereDrift 16s ease-in-out infinite alternate;
+}
+.focus-panel.phase-60s .digit-unit strong {
+  text-shadow: 0 0 24px rgba(255, 138, 111, .48), 0 0 62px rgba(255, 77, 67, .32), 0 0 112px rgba(255, 59, 80, .17);
+  animation: hotDigitGlow 1.25s ease-in-out infinite;
+}
+.focus-panel.phase-60s .urgency-track span,
+.focus-panel.phase-60s .year-progress-track span,
+.fullscreen-stage.phase-60s .fullscreen-progress span {
+  box-shadow: 0 0 16px rgba(255, 124, 92, .95), 0 0 42px rgba(255, 67, 67, .62);
+}
+.focus-panel.phase-60s .phase-chip {
+  box-shadow: 0 0 25px rgba(255, 83, 76, .27), inset 0 0 18px rgba(255, 146, 112, .11);
+}
+
+.focus-panel.phase-10s {
+  border-color: rgba(255, 113, 139, .95);
+  box-shadow: 0 26px 115px rgba(0, 0, 0, .55), 0 0 0 1px rgba(255, 82, 116, .3),
+    0 0 70px rgba(255, 47, 87, .38), 0 0 165px rgba(255, 38, 78, .22),
+    inset 0 0 85px rgba(255, 64, 105, .16);
+  animation: finalCountdownGlow .62s ease-in-out infinite;
+}
+.focus-panel.phase-10s::after,
+.fullscreen-stage.phase-10s::after {
+  opacity: 1;
+  animation: finalAuraGlow .7s ease-in-out infinite, atmosphereDrift 11s ease-in-out infinite alternate;
+}
+.focus-panel.phase-10s .digit-unit strong {
+  text-shadow: 0 0 25px rgba(255, 166, 178, .7), 0 0 68px rgba(255, 66, 106, .64), 0 0 135px rgba(255, 34, 78, .43);
+  animation: finalDigitGlow .62s ease-in-out infinite;
+}
+.focus-panel.phase-10s .millis-unit strong,
+.focus-panel.phase-10s .millis-unit b,
+.fullscreen-stage.phase-10s .fullscreen-countdown,
+.fullscreen-stage.phase-10s .fullscreen-percent {
+  filter: drop-shadow(0 0 18px rgba(255, 75, 111, .65));
+}
+.focus-panel.phase-10s .urgency-track span,
+.focus-panel.phase-10s .year-progress-track span,
+.fullscreen-stage.phase-10s .fullscreen-progress span {
+  box-shadow: 0 0 18px rgba(255, 92, 118, 1), 0 0 48px rgba(255, 45, 89, .88), 0 0 90px rgba(255, 34, 78, .5);
+}
+.focus-panel.phase-10s .phase-chip {
+  box-shadow: 0 0 30px rgba(255, 51, 93, .4), inset 0 0 22px rgba(255, 140, 161, .16);
+}
+
+.fullscreen-stage.phase-10m {
+  border-color: rgba(255, 191, 113, .42);
+  box-shadow: inset 0 0 100px rgba(255, 166, 82, .07), 0 0 70px rgba(255, 158, 69, .16);
+  animation: warmCountdownGlow 2.7s ease-in-out infinite;
+}
+.fullscreen-stage.phase-10m .fullscreen-countdown > strong,
+.fullscreen-stage.phase-10m .fullscreen-percent {
+  text-shadow: 0 0 26px rgba(255, 188, 112, .48), 0 0 75px rgba(255, 151, 71, .25);
+}
+.fullscreen-stage.phase-60s {
+  border-color: rgba(255, 128, 101, .62);
+  box-shadow: inset 0 0 130px rgba(255, 76, 64, .1), 0 0 85px rgba(255, 75, 65, .22);
+  animation: hotCountdownGlow 1.35s ease-in-out infinite;
+}
+.fullscreen-stage.phase-60s .fullscreen-countdown > strong,
+.fullscreen-stage.phase-60s .fullscreen-percent {
+  text-shadow: 0 0 28px rgba(255, 139, 111, .6), 0 0 80px rgba(255, 66, 70, .38), 0 0 128px rgba(255, 50, 80, .2);
+  animation: hotDigitGlow 1.25s ease-in-out infinite;
+}
+.fullscreen-stage.phase-10s {
+  border-color: rgba(255, 112, 143, .8);
+  box-shadow: inset 0 0 160px rgba(255, 46, 89, .16), 0 0 100px rgba(255, 40, 88, .32);
+  animation: finalCountdownGlow .62s ease-in-out infinite;
+}
+.fullscreen-stage.phase-10s .fullscreen-countdown > strong,
+.fullscreen-stage.phase-10s .fullscreen-percent {
+  text-shadow: 0 0 32px rgba(255, 177, 187, .78), 0 0 84px rgba(255, 55, 100, .72), 0 0 150px rgba(255, 30, 79, .42);
+  animation: finalDigitGlow .62s ease-in-out infinite;
+}
+
+.focus-panel.is-arrival {
+  border-color: rgba(176, 218, 255, .95);
+  box-shadow: 0 0 0 1px rgba(173, 219, 255, .32), 0 0 75px rgba(89, 171, 255, .42),
+    0 0 170px rgba(92, 129, 255, .23), inset 0 0 100px rgba(126, 191, 255, .15);
+  animation: midnightImpactGlow .72s ease-in-out infinite;
+}
+.focus-panel.is-arrival::after {
+  opacity: 1;
+  background:
+    radial-gradient(ellipse at 50% 44%, rgba(112, 190, 255, .34), transparent 43%),
+    radial-gradient(ellipse at 18% 30%, rgba(67, 226, 219, .2), transparent 34%),
+    radial-gradient(ellipse at 82% 66%, rgba(162, 104, 255, .22), transparent 38%);
+  animation: midnightAuraGlow .72s ease-in-out infinite, atmosphereDrift 10s ease-in-out infinite alternate;
+}
+.celebration-view.is-arriving .arrival-year {
+  filter: drop-shadow(0 12px 28px rgba(89, 171, 255, .55)) drop-shadow(0 0 72px rgba(115, 119, 255, .42));
+}
+.fullscreen-stage.is-arrival {
+  border-color: rgba(177, 220, 255, .92);
+  background: radial-gradient(ellipse at 50% 45%, rgba(72, 145, 230, .35), transparent 58%), #070b16;
+  box-shadow: inset 0 0 125px rgba(103, 180, 255, .14), 0 0 90px rgba(89, 165, 255, .3);
+  animation: midnightImpactGlow .72s ease-in-out infinite;
+}
+.fullscreen-stage.is-arrival::after {
+  opacity: 1;
+  background:
+    radial-gradient(ellipse at 50% 48%, rgba(103, 184, 255, .36), transparent 45%),
+    radial-gradient(ellipse at 23% 27%, rgba(66, 227, 214, .2), transparent 34%),
+    radial-gradient(ellipse at 78% 69%, rgba(158, 105, 255, .2), transparent 38%);
+  animation: midnightAuraGlow .72s ease-in-out infinite, atmosphereDrift 10s ease-in-out infinite alternate;
+}
+.fullscreen-stage.is-arrival .fullscreen-countdown > strong,
+.fullscreen-stage.is-arrival .fullscreen-percent {
+  text-shadow: 0 0 32px rgba(174, 222, 255, .82), 0 0 85px rgba(77, 161, 255, .62), 0 0 150px rgba(117, 99, 255, .35);
+  animation: finalDigitGlow .72s ease-in-out infinite;
+}
+.fullscreen-stage.is-arrival .fullscreen-progress span {
+  box-shadow: 0 0 22px rgba(134, 205, 255, 1), 0 0 55px rgba(87, 151, 255, .8);
+}
+
+@keyframes warmCountdownGlow {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.08); }
+}
+@keyframes warmAuraGlow {
+  0%, 100% { opacity: .48; filter: blur(21px) saturate(1.05); }
+  50% { opacity: .95; filter: blur(28px) saturate(1.3); }
+}
+@keyframes warmDigitGlow {
+  0%, 100% { text-shadow: 0 0 18px rgba(255, 191, 112, .2), 0 0 44px rgba(255, 157, 75, .12); }
+  50% { text-shadow: 0 0 28px rgba(255, 207, 145, .55), 0 0 78px rgba(255, 157, 75, .35); }
+}
+@keyframes hotCountdownGlow {
+  0%, 100% { filter: brightness(.98) saturate(1.08); }
+  50% { filter: brightness(1.13) saturate(1.28); }
+}
+@keyframes hotAuraGlow {
+  0%, 100% { opacity: .62; filter: blur(20px) saturate(1.18); }
+  50% { opacity: 1; filter: blur(32px) saturate(1.55); }
+}
+@keyframes hotDigitGlow {
+  0%, 100% { text-shadow: 0 0 22px rgba(255, 138, 111, .32), 0 0 55px rgba(255, 77, 67, .22); }
+  50% { text-shadow: 0 0 38px rgba(255, 168, 139, .78), 0 0 92px rgba(255, 61, 73, .52), 0 0 140px rgba(255, 45, 82, .28); }
+}
+@keyframes finalCountdownGlow {
+  0%, 100% { filter: brightness(.97) saturate(1.22); }
+  50% { filter: brightness(1.18) saturate(1.62); }
+}
+@keyframes finalAuraGlow {
+  0%, 100% { opacity: .58; filter: blur(19px) saturate(1.2); }
+  50% { opacity: 1; filter: blur(34px) saturate(1.8); }
+}
+@keyframes finalDigitGlow {
+  0%, 100% { text-shadow: 0 0 26px rgba(255, 137, 158, .38), 0 0 64px rgba(255, 48, 93, .28); }
+  50% { text-shadow: 0 0 44px rgba(255, 199, 208, .9), 0 0 108px rgba(255, 48, 93, .75), 0 0 170px rgba(255, 31, 81, .45); }
+}
+@keyframes midnightImpactGlow {
+  0%, 100% { filter: brightness(.96) saturate(1.18); }
+  50% { filter: brightness(1.2) saturate(1.5); }
+}
+@keyframes midnightAuraGlow {
+  0%, 100% { opacity: .55; filter: blur(18px) saturate(1.3); }
+  50% { opacity: 1; filter: blur(34px) saturate(1.9); }
+}
