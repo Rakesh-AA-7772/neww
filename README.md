@@ -5,7 +5,8 @@ A live, lightweight New Year countdown for 2026 → 2027, built with plain HTML,
 ## Features
 
 - Ten tracked locations: India, Dubai, Singapore, Tokyo, the United Kingdom, Germany, New York, California, Sydney, and Auckland.
-- Country navigation grouped by Asia & Gulf, Europe, Americas, and Oceania.
+- Country navigation grouped by Asia & Gulf, Europe, Americas, and Oceania, with the last selected location remembered and shareable country-specific links.
+- Keyboard navigation with ← / → to change locations and F to toggle fullscreen, plus touch swipe navigation on mobile.
 - Persistent left-side country navigation on desktop and a compact grouped country picker on mobile.
 - A focused countdown view that follows the selected location's own local midnight.
 - Dedicated fullscreen countdown screen showing only the selected location, oversized hours/minutes/seconds/milliseconds, and the live 2026 completion percentage. No country navigation or dashboard text appears in this view.
@@ -13,7 +14,9 @@ A live, lightweight New Year countdown for 2026 → 2027, built with plain HTML,
 - Hours, minutes, seconds, and a three-digit millisecond display.
 - Ten-decimal 2026 completion percentage for the selected location.
 - Three escalating countdown phases: the final 10 minutes, final 60 seconds, and final 10 seconds.
-- A five-second 2027 arrival scene followed by the personal greeting at each location's own midnight.
+- A five-second 2027 arrival scene, subtle flash and lightweight celebratory fireworks at each selected location's local midnight, followed by the personal greeting.
+- Smooth digit transitions, a phase-aware live pulse indicator, and a gently drifting cool-toned atmosphere.
+- Country-specific sharing via the native share sheet or a copied deep link.
 - IANA time-zone calculations using the browser's time-zone database, including daylight-saving offsets.
 - Reduced-motion support and responsive layouts for small screens.
 - No frameworks, build step, external libraries, or runtime dependencies.
